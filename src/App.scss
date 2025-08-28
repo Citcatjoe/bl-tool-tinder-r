@@ -1,0 +1,353 @@
+.swiper-slide:first-child .card.hint {
+    animation: swipeHint 1.2s ease-in-out 1;
+}
+
+@keyframes swipeHint {
+    0% { transform: translateX(0); }
+    20% { transform: translateX(-32px) rotate(-8deg); }
+    30% { transform: translateX(-32px) rotate(-8deg); } // pause après 20%
+    60% { transform: translateX(32px) rotate(8deg); }
+    80% { transform: translateX(32px) rotate(8deg); }  // pause après 40%
+    100% { transform: translateX(0); }
+}
+@import './styles/_variables';
+//@import './styles/_fonts';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+
+:root 
+{
+    font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+html, body
+{
+    background-color: var(--color-fill-default)
+}
+
+
+.App 
+{
+    //max-width: 100%;
+    //width: 100%;
+    max-width: 632px;
+    min-height: 246px;
+    //background: rgb(192, 192, 253);
+    background-color: var(--color-fill-weak);
+    padding: 20px 20px 20px 20px;
+    overflow: hidden;
+
+    
+
+    @media (max-width: $md) {
+        max-width: 632px;
+    }
+
+    @media (max-width: $sm) { // below 400px
+        padding: 10px 10px 10px 10px;
+    }
+
+ 
+}
+
+.tinderLabel
+{
+    font-family: InterVariable;
+    display: block;
+    color: var(--color-fill-brand);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.tinderTitle
+{
+    font-family: BlickVariable;
+    color: var(--color-text-default);
+    display: block;
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 22.8px;
+    margin-bottom: 20px;
+}
+
+.swiper
+{
+    //height: 225px;
+    overflow: visible;
+    height:222px;
+
+    @media (max-width: $sm) { // below 400px
+        height: 297px;
+    }
+
+}
+
+.results
+{
+    height: auto;
+}
+
+.swiper.fade-out, .results.fade-out
+{
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.swiper-wrapper
+{
+    //overflow: visible;
+}
+
+.swiper-slide
+{
+    //height: 100%;
+    //background: gray;
+    //height: 222px;
+    overflow: visible !important;
+    
+    &:last-child .card 
+    { 
+        //opacity: 0; 
+        border: 0;
+        box-shadow: none;
+        background: black;
+        opacity: 0.4;
+    }
+
+    .card
+    {
+        position: relative;
+        //background: var(--color-fill-brand);
+        background: var(--is-light-theme, var(--color-fill-brand)) var(--is-dark-theme, var(--color-red-900));
+        //border-radius: 25px;
+        border-color: var(--is-light-theme, var(--color-white)) var(--is-dark-theme, var(--color-grey-800));
+        border-width: 15px;
+        //height: 222px;
+        height: auto;
+        max-width: 276px;
+        aspect-ratio: 1.24/1;
+        margin: auto;
+        box-shadow: 0px 3px 6px #00000034;
+        cursor: grab;
+
+        .cardTxt
+        {
+            position: absolute;
+            width: 100%;  
+            text-align: center;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 0 10px;
+
+            .cardLabel
+            {
+                display: inline-block;
+                font-family: InterVariable;
+                font-weight: 700;
+                line-height: 1.2;
+                // padding: 2.5px 4px 1.5px 4px;
+                padding-bottom: 1.6px;
+                padding-left: 4px;
+                padding-right: 4px;
+                padding-top: 2.6px;
+                margin-bottom: 8px;
+                font-size: 12px;
+                line-height: 16px;
+                margin-bottom: 8px;
+                text-transform: uppercase;
+                background-color: var(--color-static-white);
+                color: var(--color-text-brand);
+            }
+
+            .cardTitle
+            {
+                display: block;
+                color: var(--color-static-white);
+                font-family: BlickVariable;
+                font-size: 19px;
+                line-height: 23px;
+                font-weight: 600;
+            }
+        }
+    }
+
+    &:last-child
+    {
+        .card
+        {
+            background: var(--color-fill-strong);
+
+            .cardTxt
+            {
+                .cardTitle
+                {
+                    color: var(--color-text-weak) !important;
+                }
+            }
+        }
+    }
+    
+}
+
+.caption
+{
+    padding: 8px 0;
+    gap: 8px;
+    display: grid;
+    grid-auto-rows: 1fr auto;
+    border-bottom: 1px solid var(--color-stroke-weak);
+
+    font-family: InterVariable;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--is-light-theme, rgb(18, 16, 16)) var(--is-dark-theme, rgb(245, 245, 245));;
+
+    width: 100%;
+    max-width: 632px;
+}
+
+.results
+{
+    //height: 250px;
+    // display: flex;
+    // flex-direction: column;
+    // gap: 7px;
+
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+
+    
+
+    .results-card
+    {
+        background: var(--color-fill-default);
+        padding: 10px;
+        position: relative;
+        flex-grow: 1;
+        width: 100%;
+
+        margin-bottom: 10px;
+
+        &:last-child { margin-bottom: 0; }
+        
+
+        .result-title
+        {
+            margin-bottom: 40px;
+            display: block;
+            font-size: 14px;
+            line-height: 1.2;
+            //position: absolute;
+            font-family: InterVariable;
+            //font-weight: 500;
+            //background: red;
+            //width: 100%;
+            //margin-bottom: 15px;
+    
+            //color: white;
+            color: var(--color-text-default);
+            display: block;
+
+            @media (max-width: $sm) {
+                // Placez ici vos styles spécifiques pour les écrans inférieurs à $md
+                font-size: 14px;
+            }
+
+            @media (max-width: $xs) {
+                // Placez ici vos styles spécifiques pour les écrans inférieurs à $md
+                font-size: 13px;
+            }
+            
+        }
+
+     
+        
+        
+
+        .result-gauge  
+        {
+            position: absolute;
+            bottom: 10px;
+            left: 9px;
+            right: 9px;
+
+            .result-gauge-text
+            {
+                width: 100%;
+                //background-color: red;
+                font-size: 12px;
+                font-family: InterVariable;
+                margin-bottom: 3px;
+
+                .result-gauge-text-left
+                {
+                    font-weight: 900;
+                    color: var(--color-text-brand);
+                    
+                    span
+                    {
+                        font-weight: 400;
+                        //color: var(--color-text-weak);
+                    }
+                }
+
+                .result-gauge-text-right
+                {
+                    color: var(--color-text-default);
+                    opacity: 0.3;
+                    float: right;
+                   
+                }
+            }
+
+            .result-gauge-bg
+            {
+                //position: absolute;
+                bottom: 0;
+                left: 10px;
+                right: 10px;
+                height: 4px;
+                background: var(--color-fill-strong);
+
+                .result-gauge-fill
+                {
+                    width: 50%;
+                    height: 100%;
+                    background: var(--color-fill-brand);
+                }
+            }
+
+            
+            
+            //background: gray;
+            //height: 50px;
+
+          
+        }
+    }
+}
+
+.results--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+
+//CUSTOM CLASSES FOR THEME
+.bg-brand {
+    background-color: var(--color-fill-brand);
+}
+
