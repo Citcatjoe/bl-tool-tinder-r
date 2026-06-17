@@ -25,16 +25,15 @@ export async function updateTinderCardVotesTransactional(docId, cardIndex, direc
     const tinderDoc = await transaction.get(tinderDocRef);
     if (!tinderDoc.exists()) throw 'Document does not exist!';
     const data = tinderDoc.data();
-    const cards = data.tinderCards || [];
-    if (cardIndex < 0 || cardIndex >= cards.length) throw 'Card index out of bounds!';
-    const card = cards[cardIndex];
-    if (!card.tinderCardVotes) card.tinderCardVotes = {};
+    const votes = { ...data.tinderVotes } || {};
+    const voteEntry = votes[cardIndex] || { yes: 0, no: 0 };
     if (direction === 'left') {
-      card.tinderCardVotes.tinderCardVotesNo = (card.tinderCardVotes.tinderCardVotesNo || 0) + 1;
+      voteEntry.no = (voteEntry.no || 0) + 1;
     } else if (direction === 'right') {
-      card.tinderCardVotes.tinderCardVotesYes = (card.tinderCardVotes.tinderCardVotesYes || 0) + 1;
+      voteEntry.yes = (voteEntry.yes || 0) + 1;
     }
-    cards[cardIndex] = card;
-    transaction.update(tinderDocRef, { tinderCards: cards });
+    votes[cardIndex] = voteEntry;
+    transaction.update(tinderDocRef, { tinderVotes: votes });
+    //console.log('votes envoyés à Firestore:', votes);
   });
 }

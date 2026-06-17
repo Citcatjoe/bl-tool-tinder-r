@@ -27,7 +27,7 @@ function App() {
     const [tinderResults, setTinderResults] = useState(null);
     const [showTinder, setShowTinder] = useState(true);
     const [showResults, setShowResults] = useState(false);
-    const [devMode, setDevMode] = useState(true);
+    const [devMode, setDevMode] = useState(false);
 
     function fetchResults() {
         // Récupère la donnée à jour après les votes
@@ -257,16 +257,15 @@ function App() {
             {showResults && (
                 <div className="results fade-out">
                     {(() => {
-                        // Vérifie si tous les voteCount sont >= 100
-                        const allVotesAbove100 = tinderResults?.tinderCards?.every(result => {
-                            const yes = result.tinderCardVotes?.tinderCardVotesYes || 0;
-                            const no = result.tinderCardVotes?.tinderCardVotesNo || 0;
-                            const voteCount = yes + no;
+                        const allVotesAbove100 = tinderResults?.tinderCards?.every((_, index) => {
+                            const votes = tinderResults?.tinderVotes?.[index] || { yes: 0, no: 0 };
+                            const voteCount = (votes.yes || 0) + (votes.no || 0);
                             return voteCount >= 100;
                         });
                         return tinderResults?.tinderCards?.map((result, index) => {
-                            const yes = result.tinderCardVotes?.tinderCardVotesYes || 0;
-                            const no = result.tinderCardVotes?.tinderCardVotesNo || 0;
+                            const votes = tinderResults?.tinderVotes?.[index] || { yes: 0, no: 0 };
+                            const yes = votes.yes || 0;
+                            const no = votes.no || 0;
                             const voteCount = yes + no;
                             const votePercentage = voteCount > 0 ? Math.round((yes / voteCount) * 100) : 0;
                             return (
