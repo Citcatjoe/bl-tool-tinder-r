@@ -10,9 +10,9 @@ import './App.scss';
 import LoadingOverlay from './components/LoadingOverlay/LoadingOverlay';
 // import bgImg from '../src/assets/img/bg-xlarge2.png'; // Import de l'image de fond
 // import tinderBg from '../src/assets/img/tinderBg.svg'; // Import de l'image de fond
-import { fetchTinderData } from './services/api';
-import { updateTinderCardVotesTransactional } from './services/api';
-import { dataLayerPushView, incrementCounterViews } from './services/analytics'; // Import des fonctions analytiques
+import { fetchWidgetData } from '@rms/services';
+import { updateTinderCardVotesTransactional } from '@rms/services';
+import { dataLayerPushView, incrementCounterViews } from '@rms/services'; // Import des fonctions analytiques
 import { gsap } from 'gsap';
 import { getFirestore, doc, runTransaction } from 'firebase/firestore';
  
@@ -32,7 +32,7 @@ function App() {
     function fetchResults() {
         // Récupère la donnée à jour après les votes
         if (docId) {
-            fetchTinderData(docId).then(data => {
+            fetchWidgetData(docId).then(data => {
                 setTinderResults(data);
                 // console.log('Donnée à jour (tinderResults) :', data);
                 // console.log('Affichage direct dans fetchResults :', JSON.stringify(data.tinderCards, null, 2));
@@ -48,7 +48,8 @@ function App() {
     // }, [tinder]);
 
     useEffect(() => {
-        if (tinder?.tinderCards && activeCardIndex === tinder.tinderCards.length) {
+        const cards = tinder?.data?.tinderCards || tinder?.tinderCards;
+        if (cards && activeCardIndex === cards.length) {
             fetchResults();
         }
     }, [activeCardIndex, tinder]);
@@ -70,11 +71,11 @@ function App() {
         setDocId(tinderDoc); // Met à jour l'état `docId` avec la valeur de folderDoc
 
         async function loadTinder() {
-            const data = await fetchTinderData(tinderDoc); // Appel à l'API pour récupérer les données.
+            const data = await fetchWidgetData(tinderDoc); // Appel à l'API pour récupérer les données.
             setTinder(data); // Mise à jour de l'état `folder` avec les données récupérées.
             
             // Appeler la fonction dataLayer pour l'impression/affichage
-            //dataLayerPushView(tinderDoc);
+            //dataLayerPushView(tinderDoc, 'TINDER');
             
             // Incrémenter le compteur de vues
             //await incrementViewCounter(tinderDoc);
@@ -155,7 +156,7 @@ function App() {
     useEffect(() => {
       if (docId) {
         incrementCounterViews(docId);
-        dataLayerPushView(docId)
+        dataLayerPushView(docId, 'TINDER')
       }
     }, [docId]);
 
@@ -190,8 +191,8 @@ function App() {
         <div>
         <div className="App relative">
 
-            <span className='tinderLabel'>{tinder?.tinderLabel}</span>
-            <span className='tinderTitle'>{tinder?.tinderTitle}</span>
+            <span className='tinderLabel'>{tinder?.data?.tinderLabel || tinder?.tinderLabel}</span>
+            <span className='tinderTitle'>{tinder?.data?.tinderTitle || tinder?.tinderTitle}</span>
 
             
 
@@ -200,9 +201,11 @@ function App() {
                     modules={[Autoplay, Navigation, Pagination, EffectTinder]}
                     effect="tinder"
                     onTinderSwipe={async (s, direction) => {
-                        if (docId && tinder?.tinderCards?.length > 0) {
+                        const cards = tinder?.data?.tinderCards || tinder?.tinderCards;
+                        if (docId && cards?.length > 0) {
                             try {
-                                await updateTinderCardVotesTransactional(docId, activeCardIndex, direction);
+                                const currentCardId = cards[activeCardIndex]?.id;
+                                await updateTinderCardVotesTransactional(docId, currentCardId, direction);
                                 // Marque l'utilisateur comme ayant voté pour ce document (sauf en devMode)
                                 if (!devMode) {
                                   localStorage.setItem(`tinder-voted-${docId}`, 'true');
@@ -218,7 +221,7 @@ function App() {
                         });
                     }}
                 >
-                    {tinder?.tinderCards?.map((card, idx) => (
+                    {(tinder?.data?.tinderCards || tinder?.tinderCards)?.map((card, idx) => (
                         <SwiperSlide key={idx}>
                             <div className="swiper-tinder-label swiper-tinder-label-yes">Oui!</div>
                             <div className="swiper-tinder-label swiper-tinder-label-no">Non!</div>
@@ -257,13 +260,18 @@ function App() {
             {showResults && (
                 <div className="results fade-out">
                     {(() => {
-                        const allVotesAbove100 = tinderResults?.tinderCards?.every((_, index) => {
-                            const votes = tinderResults?.tinderVotes?.[index] || { yes: 0, no: 0 };
+                        const resCards = tinderResults?.data?.tinderCards || tinderResults?.tinderCards || [];
+                        const resVotes = tinderResults?.stats?.tinderVotes || tinderResults?.tinderVotes || {};
+                        
+                        const allVotesAbove1000 = resCards.every((card, index) => {
+                            const cId = card.id || card.uuid;
+                            const votes = (cId && resVotes[cId]) ? resVotes[cId] : (resVotes[index] || { yes: 0, no: 0 });
                             const voteCount = (votes.yes || 0) + (votes.no || 0);
-                            return voteCount >= 100;
+                            return voteCount > 1000;
                         });
-                        return tinderResults?.tinderCards?.map((result, index) => {
-                            const votes = tinderResults?.tinderVotes?.[index] || { yes: 0, no: 0 };
+                        return resCards.map((result, index) => {
+                            const cId = result.id;
+                            const votes = (cId && resVotes[cId]) ? resVotes[cId] : (resVotes[index] || { yes: 0, no: 0 });
                             const yes = votes.yes || 0;
                             const no = votes.no || 0;
                             const voteCount = yes + no;
@@ -274,7 +282,7 @@ function App() {
                                     <div className="result-gauge">
                                         <div className="result-gauge-text">
                                             <span className="result-gauge-text-left">Ça m'intéresse! <span className='percent'>{votePercentage}</span></span>
-                                            {allVotesAbove100 && (
+                                            {allVotesAbove1000 && (
                                                 <span className="result-gauge-text-right">{voteCount} votes</span>
                                             )}
                                         </div>
@@ -291,8 +299,8 @@ function App() {
 
             <LoadingOverlay show={tinder === null} />
         </div>
-        {tinder?.tinderLegend?.display === true && (
-          <div className="caption">{tinder?.tinderLegend?.txt}</div>
+        {(tinder?.data?.tinderLegend || tinder?.tinderLegend)?.display === true && (
+          <div className="caption">{(tinder?.data?.tinderLegend || tinder?.tinderLegend)?.txt}</div>
         )}
         </div>
     );
